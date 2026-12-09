@@ -1,5 +1,5 @@
 /*******************************************************************************
- * gui/ChessTrafficDialog.h                                                    *
+ * gui/toaster/BackgammonToasterNotify.h                                       *
  *                                                                             *
  * Copyright (C) 2026 RetroShare Team <retroshare.project@gmail.com>           *
  *                                                                             *
@@ -18,23 +18,29 @@
  *                                                                             *
  *******************************************************************************/
 
-#ifndef CHESSTRAFFICDIALOG_H
-#define CHESSTRAFFICDIALOG_H
+#pragma once
 
-#include <QDialog>
+#include "gui/common/ToasterNotify.h"
 
-class QLabel;
-class QTreeWidget;
+#include <QList>
+#include <QPointer>
 
-class ChessTrafficDialog : public QDialog
+class BackgammonGameWindow;
+
+// Gives RetroShare a toaster for each new invitation (it asks regularly).
+class BackgammonToasterNotify : public ToasterNotify
 {
+    Q_OBJECT
+
 public:
-    explicit ChessTrafficDialog(QWidget *parent = nullptr);
+    explicit BackgammonToasterNotify(QObject *parent = nullptr);
+
+    bool hasSetting(QString &name) override;
+    bool notifyEnabled() override;
+    void setNotifyEnabled(bool enabled) override;
+    ToasterItem *toasterItem() override;
+    ToasterItem *testToasterItem() override;
 
 private:
-    void refreshTraffic();
-    QLabel *m_status;
-    QTreeWidget *m_traffic;
+    QList<QPointer<BackgammonGameWindow>> m_pending;
 };
-
-#endif // CHESSTRAFFICDIALOG_H

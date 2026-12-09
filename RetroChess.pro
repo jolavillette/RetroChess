@@ -60,13 +60,27 @@ greaterThan(QMAKE_GCC_MAJOR_VERSION, 14) {
 
 SOURCES = RetroChessPlugin.cpp               \
           4connect/FourConnect.cpp           \
+          backgammon/RetroChessBackgammon.cpp \
+          backgammon/core/BgRules.cpp \
+          backgammon/core/BgMatch.cpp \
+          backgammon/services/BackgammonService.cpp \
+          backgammon/gui/BackgammonGameWindow.cpp \
+          backgammon/gui/BackgammonSettingsWidget.cpp \
+          backgammon/gui/BackgammonSettingsDialog.cpp \
+          backgammon/gui/BackgammonResultDialog.cpp \
+          backgammon/gui/BackgammonSounds.cpp \
+          backgammon/gui/BoardTheme.cpp \
+          backgammon/gui/BoardWidget.cpp \
+          backgammon/gui/BackgammonSettings.cpp \
+          backgammon/gui/toaster/BackgammonToaster.cpp \
+          backgammon/gui/toaster/BackgammonToasterNotify.cpp \
           services/p3RetroChess.cc           \
           services/rsRetroChessItems.cc \
           gui/NEMainpage.cpp \
           gui/RetroChessNotify.cpp \
           gui/chess.cpp \
           gui/ChessDebugWidget.cpp \
-          gui/ChessTrafficDialog.cpp \
+          gui/RetroChessDebugDialog.cpp \
           gui/ChessSpectatorsWidget.cpp \
           gui/ChessBoard.cpp \
           gui/ChessPosition.cpp \
@@ -86,8 +100,25 @@ SOURCES = RetroChessPlugin.cpp               \
 HEADERS = RetroChessPlugin.h                 \
           4connect/FourBoard.h               \
           4connect/FourConnect.h             \
+          backgammon/RetroChessBackgammon.h \
+          backgammon/core/BgRules.h \
+          backgammon/core/BgMatch.h \
+          backgammon/services/BackgammonService.h \
+          backgammon/services/BackgammonDebug.h \
+          backgammon/gui/BackgammonConstants.h \
+          backgammon/gui/BackgammonGameWindow.h \
+          backgammon/gui/BackgammonSettingsWidget.h \
+          backgammon/gui/BackgammonSettingsDialog.h \
+          backgammon/gui/BackgammonResultDialog.h \
+          backgammon/gui/BackgammonSounds.h \
+          backgammon/gui/BackgammonStyle.h \
+          backgammon/gui/BoardTheme.h \
+          backgammon/gui/BoardWidget.h \
+          backgammon/gui/BackgammonSettings.h \
+          backgammon/gui/toaster/BackgammonToaster.h \
+          backgammon/gui/toaster/BackgammonToasterNotify.h \
           gui/ChessDebugWidget.h \
-          gui/ChessTrafficDialog.h \
+          gui/RetroChessDebugDialog.h \
           gui/ChessSpectatorsWidget.h \
           gui/ChessBoard.h \
           gui/ChessPosition.h \
@@ -114,9 +145,24 @@ HEADERS = RetroChessPlugin.h                 \
 
 FORMS += \
           gui/NEMainpage.ui \
+          gui/RetroChessDebugDialog.ui \
           gui/chess.ui \
           gui/toaster/ChessToaster.ui \
-          4connect/FourResultDialog.ui
+          4connect/FourResultDialog.ui \
+          backgammon/gui/BackgammonGameWindow.ui \
+          backgammon/gui/BackgammonSettingsWidget.ui \
+          backgammon/gui/BackgammonSettingsDialog.ui \
+          backgammon/gui/BackgammonResultDialog.ui \
+          backgammon/gui/toaster/BackgammonToaster.ui
 
 RESOURCES = gui/RetroChess_images.qrc
 RESOURCES += gui/RetroChess_pieces.qrc
+RESOURCES += backgammon/gui/Backgammon_images.qrc
+RESOURCES += backgammon/gui/Backgammon_sounds.qrc
+RESOURCES += backgammon/gui/Backgammon_qss.qrc
+
+# Backgammon (backgammon/) includes "core/...", "gui/..." and "services/..."
+# relative to its own folder, as in the standalone plugin, and needs C++17.
+INCLUDEPATH += $$PWD/backgammon
+DEPENDPATH  += $$PWD/backgammon
+CONFIG += c++17

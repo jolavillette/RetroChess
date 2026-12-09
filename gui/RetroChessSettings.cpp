@@ -37,7 +37,8 @@
 #include <QApplication>
 #include "chess.h"
 #include "ChessGameReviewDialog.h"
-#include "ChessTrafficDialog.h"
+#include "RetroChessDebugDialog.h"
+#include "RetroChessSoundPlayer.h"
 #include <QPointer>
 #include <QMediaPlayer>
 #include <QPainter>
@@ -477,16 +478,12 @@ RetroChessSettingsDialog::RetroChessSettingsDialog(QWidget *parent, bool identit
 		activityOn = activityOn || RetroChessTunnelDebug::enabled(c);
 	activityDebug->setChecked(activityOn);
 	debugLayout->addWidget(activityDebug);
-	QPushButton *viewTraffic = new QPushButton(tr("View traffic…"), debugGroup);
-	debugLayout->addWidget(viewTraffic);
-	connect(viewTraffic, &QPushButton::clicked, this, []() {
-		// Independent modeless window survives closing the settings dialog.
-		static QPointer<ChessTrafficDialog> traffic;
-		if (!traffic) traffic = new ChessTrafficDialog;
-		traffic->show();
-		traffic->raise();
-		traffic->activateWindow();
-	});
+	QPushButton *debugWindow = new QPushButton(tr("Debug window…"), debugGroup);
+	debugWindow->setToolTip(tr("Live traffic (works without the log files), tunnels, and "
+	                           "chess contacts with their presence state, games and invitations."));
+	debugLayout->addWidget(debugWindow);
+	// Independent modeless window: survives closing the settings dialog.
+	connect(debugWindow, &QPushButton::clicked, this, []() { RetroChessDebugDialog::showDialog(); });
 	dateLayout->addWidget(cmboDateFormat);
 	generalRoot->addSpacing(9);
 	generalRoot->addWidget(dateGroup);
@@ -656,7 +653,7 @@ RetroChessSettingsDialog::RetroChessSettingsDialog(QWidget *parent, bool identit
 	soundsRoot->addWidget(new QLabel(
 	        tr("Choose which RetroChess events are allowed to play a sound. Preview buttons play a sample."), soundsPage));
 
-	QMediaPlayer *player = new QMediaPlayer(this);
+	QMediaPlayer *player = new RetroChessSoundPlayer(this);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 	QAudioOutput *audioOutput = new QAudioOutput(player);
 	player->setAudioOutput(audioOutput);
