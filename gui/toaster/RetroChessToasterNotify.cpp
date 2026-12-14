@@ -70,7 +70,7 @@ void RetroChessToasterNotify::playInviteSound()
 	if (SoundManager::isMute() || !RetroChessSettings::invitationSoundEnabled()) return;
 	mInviteSound->stop();
 	mInviteSound->setPosition(0);
-	mInviteSound->play();
+	if (RetroChessSoundPlayer::canPlay()) mInviteSound->play();
 }
 
 bool RetroChessToasterNotify::hasSetting(QString &name)

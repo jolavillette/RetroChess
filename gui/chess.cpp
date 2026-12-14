@@ -2342,7 +2342,7 @@ void RetroChessWindow::showGameResultDialog(bool localWon, bool draw, const QStr
             if (resultSound) {
                 resultSound->stop();
                 resultSound->setPosition(0);
-                resultSound->play();
+                if (RetroChessSoundPlayer::canPlay()) resultSound->play();
             }
         }
         QDialog *dialog = new QDialog(this);
@@ -2394,7 +2394,7 @@ void RetroChessWindow::showGameResultDialog(bool localWon, bool draw, const QStr
 		if (resultSound) {
 			resultSound->stop();
 			resultSound->setPosition(0);
-			resultSound->play();
+			if (RetroChessSoundPlayer::canPlay()) resultSound->play();
 		}
 	}
 
@@ -3112,7 +3112,7 @@ void RetroChessWindow::playMoveSound(bool capture)
 		return;
 	player->stop();
 	player->setPosition(0);
-	player->play();
+	if (RetroChessSoundPlayer::canPlay()) player->play();
 }
 
 static QString chessSquareName(int tileNumber)

@@ -23,6 +23,10 @@
 
 #include <QMediaPlayer>
 #include <QUrl>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <QAudioDevice>
+#include <QMediaDevices>
+#endif
 
 // A QMediaPlayer that drops its media before it is destroyed. Every sound of
 // the plugin is played through this class.
@@ -44,6 +48,20 @@ class RetroChessSoundPlayer : public QMediaPlayer
 {
 public:
 	explicit RetroChessSoundPlayer(QObject *parent = nullptr) : QMediaPlayer(parent) {}
+
+	// Whether a sound can be played: is there an audio output? Every play() of the plugin asks first.
+	// The FFmpeg backend of Qt 6.4 (the one the Linux AppImages carry) crashes in its audio thread
+	// (QIODevice::write on the device it failed to open) when it plays with no audio output, e.g. a
+	// computer without a sound card or whose sound server is down: a chess invitation then killed the
+	// program. No audio output, no sound.
+	static bool canPlay()
+	{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+		return !QMediaDevices::audioOutputs().isEmpty();
+#else
+		return true;
+#endif
+	}
 
 	~RetroChessSoundPlayer() override
 	{

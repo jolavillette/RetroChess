@@ -668,7 +668,7 @@ RetroChessSettingsDialog::RetroChessSettingsDialog(QWidget *parent, bool identit
 #else
 		player->setMedia(QUrl(path));
 #endif
-		player->play();
+		if (RetroChessSoundPlayer::canPlay()) player->play();
 	};
 
 	QGridLayout *soundRows = new QGridLayout;
