@@ -613,7 +613,7 @@ void ChessGameReviewDialog::playMoveSound(bool capture)
 		return;
 	player->stop();
 	player->setPosition(0);
-	player->play();
+	if (RetroChessSoundPlayer::canPlay()) player->play();
 }
 
 bool ChessGameReviewDialog::isCapture(int ply) const

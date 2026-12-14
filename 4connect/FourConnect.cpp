@@ -360,7 +360,7 @@ struct Match : QDialog
 #else
         audio->setMedia(QUrl(source));
 #endif
-        audio->play();
+        if (RetroChessSoundPlayer::canPlay()) audio->play();
     }
     QString headline(Outcome outcome, const QString &reason) const
     {
