@@ -128,15 +128,22 @@ void RetroChessPlugin::stop()
 	// touching mRetroChessNotify, deleted with the plugin.
 	if (mRetroChess)
 		mRetroChess->shutdown();
-	RetroChessBackgammon::shutdown();
+	if (qobject_cast<QApplication *>(QCoreApplication::instance()))	// registered only with the GUI (setInterfaces)
+		RetroChessBackgammon::shutdown();
 }
 
 void RetroChessPlugin::setInterfaces(RsPlugInInterfaces &interfaces)
 {
 	mPeers = interfaces.mPeers;
 	mGxsTunnels = interfaces.mGxsTunnels;
-	FourConnect::registerService(mGxsTunnels);
-	RetroChessBackgammon::registerService(mGxsTunnels);
+	// Connect Four and Backgammon live in their windows and toasters: a host without the GUI (the headless
+	// service loads the plugins of its data folder too) must not build them. On Windows their GUI code is
+	// resolved from the GUI executable, absent there: the service crashed at its start.
+	if (qobject_cast<QApplication *>(QCoreApplication::instance()))
+	{
+		FourConnect::registerService(mGxsTunnels);
+		RetroChessBackgammon::registerService(mGxsTunnels);
+	}
 	mIdentity = interfaces.mIdentity;
 	mChats = interfaces.mChats;
 
