@@ -191,8 +191,10 @@ p3Service *RetroChessPlugin::p3_service() const
         rsRetroChess = mRetroChess = new p3RetroChess(mPlugInHandler, mRetroChessNotify);
         // Restore the debug log categories chosen in Settings -> Debug
         // (RETROCHESS_DEBUG=1 enables the tunnel log, =activity the chess
-        // activity log, =all both).
-        RetroChessSettings::applyDebugLogging();
+        // activity log, =all both). They live in the GUI's settings: the
+        // headless service has none.
+        if (qobject_cast<QApplication *>(QCoreApplication::instance()))
+            RetroChessSettings::applyDebugLogging();
 
         // Register it for GXS Tunnels immediately if the interface is available
         if (mGxsTunnels) {
