@@ -22,6 +22,7 @@
 
 #include <QCryptographicHash>
 #include <QObject>
+#include <QRegularExpression>
 #include <QStringList>
 
 #include <cctype>
@@ -368,4 +369,98 @@ QVector<ChessMove> ChessPosition::legalMoves() const
 	for (int square = 0; square < 64; ++square)
 		result += legalMovesFrom(square);
 	return result;
+}
+
+bool ChessPosition::hasLegalMove() const
+{
+	for (int from = 0; from < 64; ++from) {
+		const char piece = m_board[from];
+		if (!piece || isWhitePiece(piece) != m_whiteToMove) continue;
+		const bool pawn = std::tolower(static_cast<unsigned char>(piece)) == 'p';
+		for (int to = 0; to < 64; ++to) {
+			// A pawn reaching the last rank needs a promotion piece.
+			const char promotion = pawn && rowOf(to) == (m_whiteToMove ? 0 : 7) ? 'q' : 0;
+			if (isLegalMove(ChessMove(from, to, promotion))) return true;
+		}
+	}
+	return false;
+}
+
+QString ChessPosition::san(const ChessMove &move) const
+{
+	if (!isLegalMove(move)) return QString();
+	const char piece = m_board[move.from];
+	const char kind = std::tolower(static_cast<unsigned char>(piece));
+	QString text;
+	if (kind == 'k' && qAbs(colOf(move.to) - colOf(move.from)) == 2) {
+		text = colOf(move.to) > colOf(move.from) ? "O-O" : "O-O-O";
+	} else if (kind == 'p') {
+		// A pawn changing file captures (en passant included).
+		if (colOf(move.to) != colOf(move.from))
+			text = QString(QChar('a' + colOf(move.from))) + 'x';
+		text += squareName(move.to);
+		if (move.promotion)
+			text += QString("=") + QChar(std::toupper(static_cast<unsigned char>(move.promotion)));
+	} else {
+		text = QChar(std::toupper(static_cast<unsigned char>(kind)));
+		// Another piece of the same kind can reach the same square: name the
+		// file of departure, else its rank, else both.
+		bool ambiguous = false, sameFile = false, sameRank = false;
+		for (int square = 0; square < 64; ++square) {
+			if (square == move.from || m_board[square] != piece
+			        || !isLegalMove(ChessMove(square, move.to))) continue;
+			ambiguous = true;
+			sameFile = sameFile || colOf(square) == colOf(move.from);
+			sameRank = sameRank || rowOf(square) == rowOf(move.from);
+		}
+		if (ambiguous) {
+			if (!sameFile) text += QChar('a' + colOf(move.from));
+			else if (!sameRank) text += QChar('8' - rowOf(move.from));
+			else text += squareName(move.from);
+		}
+		if (m_board[move.to]) text += 'x';
+		text += squareName(move.to);
+	}
+	ChessPosition after = *this;
+	after.applyUnchecked(move);
+	if (after.isInCheck(after.m_whiteToMove))
+		text += after.hasLegalMove() ? '+' : '#';
+	return text;
+}
+
+ChessMove ChessPosition::moveFromLongNotation(const QString &notation) const
+{
+	QString text = notation.trimmed();
+	while (!text.isEmpty() && QString("+#!?").contains(text.at(text.size() - 1)))
+		text.chop(1);
+	ChessMove move;
+	const int kingSquare = m_whiteToMove ? 60 : 4;
+	if (text == "O-O" || text == "0-0") {
+		move = ChessMove(kingSquare, kingSquare + 2);
+	} else if (text == "O-O-O" || text == "0-0-0") {
+		move = ChessMove(kingSquare, kingSquare - 2);
+	} else {
+		// The window writes knights as N (its own piece code H is accepted).
+		static const QRegularExpression pattern(
+		        "^([KQRBNH]?)([a-h][1-8])([-x])([a-h][1-8])(?:=([QRBNH]))?$");
+		const QRegularExpressionMatch match = pattern.match(text);
+		if (!match.hasMatch()) return ChessMove();
+		const int from = squareFromName(match.captured(2));
+		const int to = squareFromName(match.captured(4));
+		const char piece = m_board[from];
+		char letter = match.captured(1).isEmpty() ? 'P' : match.captured(1).at(0).toLatin1();
+		if (letter == 'H') letter = 'N';
+		if (!piece || std::toupper(static_cast<unsigned char>(piece)) != letter)
+			return ChessMove();
+		const bool capture = m_board[to]
+		        || (letter == 'P' && colOf(to) != colOf(from));
+		if (capture != (match.captured(3) == "x")) return ChessMove();
+		char promotion = 0;
+		if (!match.captured(5).isEmpty()) {
+			promotion = match.captured(5).at(0).toLatin1();
+			promotion = promotion == 'H' ? 'n' : std::tolower(static_cast<unsigned char>(promotion));
+		}
+		move = ChessMove(from, to, promotion);
+	}
+	return isLegalMove(move) ? move : ChessMove();
 }

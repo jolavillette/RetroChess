@@ -56,7 +56,17 @@ public:
 	QVector<ChessMove> legalMovesFrom(int square) const;
 	bool isInCheck(bool white) const;
 
+	// Standard algebraic notation (SAN) of a legal move of this position:
+	// "Nf3", "exd5", "Rae1", "O-O", "e8=Q", with "+" for check and "#" for
+	// mate. Empty for an illegal move.
+	QString san(const ChessMove &move) const;
+	// The legal move of this position written in the game window's long
+	// notation ("e2-e4", "Ng1xf3", "O-O", "e7-e8=Q"). An invalid move
+	// (from == -1) when the text is not one, or does not match this position.
+	ChessMove moveFromLongNotation(const QString &notation) const;
+
 private:
+	bool hasLegalMove() const;
 	bool isPseudoLegal(const ChessMove &move, QString *error = nullptr) const;
 	bool squareAttacked(int square, bool byWhite) const;
 	bool clearPath(int from, int to) const;
