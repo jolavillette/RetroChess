@@ -705,7 +705,8 @@ void NEMainpage::refreshAvailablePlayers()
                         } else if (actionState == 3) {
                             const bool hasSeek = peer.seeking;
                             if (hasSeek) {
-                                actionBtn->setText(tr("Play").arg(peer.timeControl.toNetString()));
+                                actionBtn->setText(peer.timeControl.unlimited ? tr("Play")
+                                        : tr("Play %1").arg(peer.timeControl.toNetString()));
                                 actionBtn->setToolTip(tr("Accept %1 challenge").arg(peer.timeControl.label()));
                             } else {
                                 actionBtn->setText(tr("Invite"));

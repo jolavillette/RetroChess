@@ -190,7 +190,7 @@ void RetroChessChatWidgetHolder::chessnotify(RsPeerId from_peer_id)
 			//disable old buttons
 			clearInviteButtons();
 			mChatWidget->addChatMsg(true, tr("Chess Status"), QDateTime::currentDateTime(), QDateTime::currentDateTime()
-			                        , tr("%1 inviting you to start Chess. Do you want to accept or decline the invitation?").arg(buttonName), ChatWidget::MSGTYPE_SYSTEM);
+			                        , tr("%1 is inviting you to play chess. Do you want to accept?").arg(buttonName), ChatWidget::MSGTYPE_SYSTEM);
 			RSButtonOnText *button = mChatWidget->getNewButtonOnTextBrowser(tr("Accept"));
 			button->setToolTip(tr("Accept"));
 			button->setStyleSheet(chessButtonStyle(false));
