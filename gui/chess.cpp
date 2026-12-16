@@ -35,6 +35,7 @@
 #endif
 #include <QMessageBox>
 #include <QComboBox>
+#include <QCloseEvent>
 #include <QDialogButtonBox>
 #include <QEvent>
 #include <QUrl>
@@ -827,6 +828,36 @@ void RetroChessWindow::closeEvent(QCloseEvent *event)
 		emit spectatorClosed(mGxsId, mGameId);
 		QWidget::closeEvent(event);
 		return;
+	}
+	// Closing a game that is still running resigns it, so both players record
+	// the same result. Ask first; "No" keeps the window open. A window closed
+	// by the code (m_suppressLeave, e.g. for a rematch) is not asked.
+	if (!m_flag_finished && !m_suppressLeave) {
+		// The question box spins a nested event loop: network slots may end
+		// the game or destroy this window meanwhile.
+		QPointer<RetroChessWindow> self(this);
+		const bool resign = QMessageBox::question(
+		        this, tr("Resign"),
+		        tr("The game is not finished. Closing this window resigns it.\n\nResign and close?"),
+		        QMessageBox::Yes | QMessageBox::No, QMessageBox::No) == QMessageBox::Yes;
+		if (!self)
+			return;
+		if (!resign) {
+			event->ignore();
+			return;
+		}
+		if (!m_flag_finished) {
+			m_flag_finished = 1;
+			if (m_whiteClock) m_whiteClock->stopClock();
+			if (m_blackClock) m_blackClock->stopClock();
+			// The opponent records the win from this action, as for the
+			// Resign button; the leave message below follows it.
+			sendGameAction("resign");
+			submitRatedResult(false);
+			const int winningColor = 1 - m_localplayer_turn;
+			completeGameHistory(winningColor == 1 ? "1-0" : "0-1", tr("Resignation"));
+			emit gameEnded(QString::fromStdString(mPeerId));
+		}
 	}
 	if (!m_gameArchived)
 		completeGameHistory("*", tr("Game window closed before completion"));
