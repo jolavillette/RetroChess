@@ -63,6 +63,16 @@ QPixmap cropTransparentPadding(const QPixmap &source)
 	if (right < left || bottom < top) return source;
 	return source.copy(QRect(left, top, right - left + 1, bottom - top + 1));
 }
+
+// The nickname of a distant chess partner, as the toaster shows it; the start
+// of the id only while the identity is not loaded.
+QString gxsDisplayName(const RsGxsId &gxsId)
+{
+	RsIdentityDetails details;
+	if (rsIdentity && rsIdentity->getIdDetails(gxsId, details) && !details.mNickname.empty())
+		return QString::fromUtf8(details.mNickname.c_str());
+	return QString::fromStdString(gxsId.toStdString()).left(8);
+}
 }
 
 static QString chessButtonStyle(bool hovered) {
@@ -172,7 +182,7 @@ void RetroChessChatWidgetHolder::chessBusyGxs(const RsGxsId &gxs_id)
     DistantChatPeerInfo info;
     if (!rsChats->getDistantChatStatus(chatId.toDistantChatId(), info) || info.to_id != gxs_id) return;
     mChatWidget->addChatMsg(true, tr("Chess Status"), QDateTime::currentDateTime(), QDateTime::currentDateTime(),
-                            tr("%1 is currently busy and cannot accept a chess invitation.").arg(QString::fromStdString(gxs_id.toStdString()).left(8)),
+                            tr("%1 is currently busy and cannot accept a chess invitation.").arg(gxsDisplayName(gxs_id)),
                             ChatWidget::MSGTYPE_SYSTEM);
 }
 
@@ -272,7 +282,7 @@ void RetroChessChatWidgetHolder::showGxsInviteIfMatching(const RsGxsId &from_gxs
     displayedGxsInvites.insert(from_gxs_id);
 
     // Get a display name for the button
-    QString buttonName = QString::fromStdString(from_gxs_id.toStdString()).left(8);
+    QString buttonName = gxsDisplayName(from_gxs_id);
 
     // Clear any old accept buttons to avoid duplicates
     clearInviteButtons();
@@ -333,7 +343,7 @@ void RetroChessChatWidgetHolder::chessPressed()
 				        && peer.status == "busy") {
 					mChatWidget->addChatMsg(true, tr("Chess Status"), QDateTime::currentDateTime(),
 							QDateTime::currentDateTime(), tr("%1 is currently busy and cannot accept a chess invitation.")
-							.arg(dcpinfo.to_id.toStdString().c_str()), ChatWidget::MSGTYPE_SYSTEM);
+							.arg(gxsDisplayName(dcpinfo.to_id)), ChatWidget::MSGTYPE_SYSTEM);
 					return;
 				}
 			}
@@ -356,7 +366,7 @@ void RetroChessChatWidgetHolder::chessPressed()
 
 		if (rsChats->getDistantChatStatus(chatId.toDistantChatId(), dcpinfo)
 		    && !dcpinfo.to_id.isNull()) {
-			peerName = QString::fromStdString(dcpinfo.to_id.toStdString()).left(8);
+			peerName = gxsDisplayName(dcpinfo.to_id);
 			mChatWidget->addChatMsg(true, tr("RetroChess"), QDateTime::currentDateTime(),
 			                        QDateTime::currentDateTime(),
 			                        tr("Chess invite queued for %1 — will send when connection is ready.").arg(peerName),
@@ -473,10 +483,7 @@ void RetroChessChatWidgetHolder::handleChessPlayerLeftGxs(const RsGxsId &gxs_id)
 	displayedGxsInvites.erase(gxs_id);
 	if (playChessButton) playChessButton->show();
 
-	QString playerName = QString::fromStdString(gxs_id.toStdString()).left(8);
-	RsIdentityDetails details;
-	if (rsIdentity->getIdDetails(gxs_id, details) && !details.mNickname.empty())
-		playerName = QString::fromUtf8(details.mNickname.c_str());
+	const QString playerName = gxsDisplayName(gxs_id);
 
 	mChatWidget->addChatMsg(
 	        true, tr("Chess Status"), QDateTime::currentDateTime(),
