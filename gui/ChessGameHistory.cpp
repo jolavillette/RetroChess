@@ -19,6 +19,7 @@
  *******************************************************************************/
 
 #include "ChessGameHistory.h"
+#include "ChessPosition.h"
 
 #include "gui/settings/rsharesettings.h"
 
@@ -199,6 +200,13 @@ bool saveGames(const QVector<ChessGameRecord> &games)
 	++cache().revision;
 	return true;
 }
+
+// One PGN tag pair; the value is a PGN string, quotes and backslashes escaped.
+QString pgnTag(const char *name, QString value)
+{
+	value.replace('\\', QLatin1String("\\\\")).replace('"', QLatin1String("\\\""));
+	return QString("[%1 \"%2\"]\n").arg(QLatin1String(name), value);
+}
 }
 
 quint64 ChessGameHistory::revision()
@@ -274,14 +282,50 @@ bool ChessGameHistory::removeGame(const QString &id)
 
 QString ChessGameHistory::toPgn(const ChessGameRecord &game)
 {
-	QString pgn = QString("[Event \"RetroChess game\"]\n"
-	                      "[Date \"%1\"]\n[White \"%2\"]\n"
-	                      "[Black \"%3\"]\n[Result \"%4\"]\n\n")
-	        .arg(game.startedAt.date().toString("yyyy.MM.dd"),
-	             game.whitePlayer, game.blackPlayer, game.result);
-	for (int index = 0; index < game.moves.size(); ++index) {
-		if (!(index % 2)) pgn += QString::number(index / 2 + 1) + ". ";
-		pgn += game.moves[index] + ' ';
+	static const QStringList validResults{"1-0", "0-1", "1/2-1/2", "*"};
+	const QString result = validResults.contains(game.result) ? game.result : QString("*");
+	const QDate date = game.startedAt.date();
+	// The Seven Tag Roster, in its order; "?" for an unknown value.
+	QString pgn = pgnTag("Event", "RetroChess game")
+	        + pgnTag("Site", "?")
+	        + pgnTag("Date", date.isValid() ? date.toString("yyyy.MM.dd") : QString("????.??.??"))
+	        + pgnTag("Round", "-")
+	        + pgnTag("White", game.whitePlayer.isEmpty() ? QString("?") : game.whitePlayer)
+	        + pgnTag("Black", game.blackPlayer.isEmpty() ? QString("?") : game.blackPlayer)
+	        + pgnTag("Result", result) + '\n';
+
+	// The history stores the moves in the game window's long notation
+	// ("Ng1-f3"); PGN needs SAN ("Nf3"), computed by replaying the moves from
+	// the initial position.
+	QStringList words;
+	ChessPosition position;
+	int ply = 0;
+	for (; ply < game.moves.size(); ++ply) {
+		const ChessMove move = position.moveFromLongNotation(game.moves.at(ply));
+		if (move.from < 0) break;
+		if (position.whiteToMove()) words << QString::number(ply / 2 + 1) + '.';
+		words << position.san(move);
+		position.applyMove(move);
 	}
-	return pgn + game.result + '\n';
+	// Moves that do not replay (a record that does not start from the initial
+	// position) are kept in a comment, so the file stays valid PGN.
+	if (ply < game.moves.size()) {
+		words << "{Moves" << "that" << "could" << "not" << "be" << "replayed:";
+		for (int index = ply; index < game.moves.size(); ++index)
+			words << QString(game.moves.at(index)).remove('{').remove('}');
+		words.last() += '}';
+	}
+	words << result;
+
+	// Export format: movetext lines of at most 79 characters.
+	QString line;
+	for (const QString &word : words) {
+		if (!line.isEmpty() && line.size() + 1 + word.size() > 79) {
+			pgn += line + '\n';
+			line.clear();
+		}
+		if (!line.isEmpty()) line += ' ';
+		line += word;
+	}
+	return pgn + line + '\n';
 }
