@@ -40,23 +40,18 @@
 #include <retroshare/rsplugin.h>
 #include <retroshare/rsversion.h>
 
-// RetroShare's version macros have two spellings. Trees built with the CMake
-// refactor define RS_VERSION_MAJOR / _MINOR / _PATCH and no revision string;
-// older trees define RS_MAJOR_VERSION / RS_MINOR_VERSION / RS_MINI_VERSION and
-// RS_EXTRA_VERSION. Use whichever the tree provides.
+// RETROSHARE_PLUGIN_revision is the RetroShare revision the plugin was built
+// against. Trees built with the CMake refactor define RS_VERSION_MAJOR and no
+// revision string; older trees define RS_EXTRA_VERSION.
 #ifdef RS_VERSION_MAJOR
-#	define RETROCHESS_RS_MAJOR    RS_VERSION_MAJOR
-#	define RETROCHESS_RS_MINOR    RS_VERSION_MINOR
-#	define RETROCHESS_RS_PATCH    RS_VERSION_PATCH
 #	define RETROCHESS_RS_REVISION 0
 #else
-#	define RETROCHESS_RS_MAJOR    RS_MAJOR_VERSION
-#	define RETROCHESS_RS_MINOR    RS_MINOR_VERSION
-#	define RETROCHESS_RS_PATCH    RS_MINI_VERSION
 #	define RETROCHESS_RS_REVISION abs(atoi(RS_EXTRA_VERSION))
 #endif
 
-#define IMAGE_RetroChess ":/images/chess.png"
+#include "retrochess_version.h"   // generated from retrochess_version.h.in
+
+#define IMAGE_RetroChess ":/images/retrochess-logo-128.png"
 
 
 
@@ -87,12 +82,17 @@ extern "C" {
 	uint32_t RETROSHARE_PLUGIN_api = RS_PLUGIN_API_VERSION ;
 }
 
+// RetroChess' own version (retrochess_version.h.in), not the RetroShare
+// version it was built against. svn_rev carries the first 7 hex digits of the
+// git commit, so an update check can compare it with the repository.
+// (RETROSHARE_PLUGIN_revision above stays the RetroShare one: it is the load
+// compatibility check.)
 void RetroChessPlugin::getPluginVersion(int& major, int& minor, int& build, int& svn_rev) const
 {
-	major = RETROCHESS_RS_MAJOR ;
-	minor = RETROCHESS_RS_MINOR ;
-	build = RETROCHESS_RS_PATCH ;
-	svn_rev = RETROCHESS_RS_REVISION ;
+	major = RETROCHESS_VERSION_MAJOR ;
+	minor = RETROCHESS_VERSION_MINOR ;
+	build = RETROCHESS_VERSION_BUILD ;
+	svn_rev = RETROCHESS_GIT_REV_NUM ;
 }
 
 RetroChessPlugin::RetroChessPlugin()
@@ -129,7 +129,10 @@ void RetroChessPlugin::stop()
 	if (mRetroChess)
 		mRetroChess->shutdown();
 	if (qobject_cast<QApplication *>(QCoreApplication::instance()))	// registered only with the GUI (setInterfaces)
+	{
 		RetroChessBackgammon::shutdown();
+		FourConnect::shutdown();
+	}
 }
 
 void RetroChessPlugin::setInterfaces(RsPlugInInterfaces &interfaces)
@@ -170,7 +173,12 @@ QDialog *RetroChessPlugin::qt_about_page() const
 		about_dialog = new QMessageBox() ;
 
 		QString text ;
-		text += QObject::tr("<h3>RetroShare RetroChess plugin</h3><br/>  *Contributors:  Chozabu,Texas-C<br/>") ;
+		text += QObject::tr("<h3>RetroShare RetroChess plugin</h3>") ;
+		text += QObject::tr("Version %1.%2.%3 (commit %4)<br/>")
+		        .arg(RETROCHESS_VERSION_MAJOR).arg(RETROCHESS_VERSION_MINOR)
+		        .arg(RETROCHESS_VERSION_BUILD)
+		        .arg(RETROCHESS_GIT_REV_NUM, 7, 16, QChar('0')) ;
+		text += QObject::tr("<br/>  *Contributors:  Chozabu,Texas-C<br/>") ;
 		text += QObject::tr("<br/>The RetroChess plugin adds RetroChess to the private chat window of RetroShare.<UL>") ;
 
 		about_dialog->setText(text) ;
@@ -270,6 +278,19 @@ std::string RetroChessPlugin::getPluginName() const
 
 QTranslator* RetroChessPlugin::qt_translator(QApplication */*app*/, const QString& languageCode, const QString& externalDir) const
 {
+	// The texts are written in English.
+	if (languageCode.isEmpty() || languageCode == "en")
+		return NULL;
+
+	// A RetroChess_<language>.qm in RetroShare's translation folder wins over
+	// the one built into the plugin, so translators can try theirs without
+	// rebuilding. A file without any translation is not installed.
+	QTranslator *translator = new QTranslator();
+	if ((translator->load(externalDir + "/RetroChess_" + languageCode + ".qm") && !translator->isEmpty())
+	        || (translator->load(":/lang/RetroChess_" + languageCode + ".qm") && !translator->isEmpty()))
+		return translator;
+
+	delete translator;
 	return NULL;
 }
 
