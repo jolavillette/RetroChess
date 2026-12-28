@@ -1,13 +1,3 @@
-# build:
-
-## build with qmake in console:
-
-put/clone `RetroChess` to `RetroShare/plugins/` recommend
-
-	cd ${YOUR_DIR}/RetroShare/plugins/RetroChess/
-	qmake ..
-	make -j$(nproc)
-
 # Code struct:
 ## Class's relation:
 

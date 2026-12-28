@@ -1,4 +1,22 @@
-# RetroShare Chess Plugin
+# RetroChess
+
+A plugin to play chess in RetroShare, with your friends and contacts, with no
+game server. It also plays Connect Four and Backgammon.
+
+![RetroChess](screenshot/screenshot.png)
+
+This repository is a fork of [RetroShare/RetroChess](https://github.com/RetroShare/RetroChess).
+Its branch `feature/retroshare-cmake-targets` is the RetroChess of
+[RetroShare Bleeding Edge](https://github.com/jolavillette/RetroShare): its packages already
+contain it, there is nothing to install.
+
+## Branches
+
+| Branch | Content |
+|---|---|
+| `feature/retroshare-cmake-targets` | the RetroChess of Bleeding Edge: `main` and our changes |
+| `fix/...` | one branch per change |
+| `main` | the official branch it follows |
 
 ## Features
 
@@ -15,33 +33,22 @@
 - **PGN export**: Export games for use in external chess tools.
 - **Glicko-2 ratings and leaderboard**: Track player ratings with provisional status and rating reliability information.
 - **Decentralized result verification**: Exchange signed game receipts and synchronize results between peers without a central leaderboard server.
-- **Standalone board debugger**: Load FEN positions and test chess rules without running RetroShare or connecting another player.
 
-# Build & install:
+## Build
 
-put/clone `RetroChess` to `RetroShare/plugins/` recommend
+RetroChess is built with RetroShare, from the folder `plugins/RetroChess` of its
+sources. In your copy of RetroShare Bleeding Edge:
 
-	cd ${YOUR_DIR}/RetroShare/plugins/RetroChess/
-	qmake
-	make 
+    git clone -b feature/retroshare-cmake-targets https://github.com/jolavillette/RetroChess.git plugins/RetroChess
 
-# On Linux install Qt 6 SVG library
+Then follow [the guide of RetroShare](https://github.com/jolavillette/RetroShare/blob/bleeding-edge/BUILD-cmake.md),
+for Linux, macOS and Windows: its options `-DRS_PLUGINS=ON -DRS_PLUGIN_RETROCHESS=ON`
+build the plugin and put it in the package.
 
-	sudo apt install libqt6svg6
+## Usage
 
-Copy your RetroChess.dll to `Data/extensions6` (Windows). libRetroChess.a to `./retroshare/extensions6` (Linux).
-Then restart your RetroShare. You'll see a chess logo in your chat dialog's tool-bar or home's tool-bar.
-
-# Usage
-
-### Accessing RetroChess
-After installing and restarting RetroShare:
-- Click the **RetroChess** icon in the main RetroShare navigation sidebar or home toolbar.
-- You can also launch chess games directly from any RetroShare chat dialog toolbar.
-
-The plugin provides the dedicated tabs:
-
----
+Click the **RetroChess** icon in the main bar of RetroShare, or the chess button of
+a chat window.
 
 ### 1. Chess Players & Invitations
 - **Managing Contacts**: Add players by their GXS ID or import them from your RetroShare contacts list. Past opponents are automatically remembered. Removing a chess contact does not remove the underlying RetroShare contact.
@@ -76,53 +83,15 @@ The plugin provides the dedicated tabs:
   - Receipts synchronize automatically between players and connected peers (gossip sync) without central servers.
   - Conflicting claims are safely excluded, and duplicate receipts cannot count twice.
 
-# Standalone chessboard debugger
+## Documents
 
-RetroChess includes a small standalone Qt application for reproducing and
-debugging chess-rule problems without starting RetroShare, creating a tunnel,
-or connecting a second player. It uses the same `ChessBoard` input widget and
-`ChessPosition` rules/state class as the plugin game window.
+- [docs/DistributionGuide.md](docs/DistributionGuide.md): how the code is organised
+- [docs/MsgProtocol.md](docs/MsgProtocol.md): the messages between two players
+- [docs/CodeStyle.md](docs/CodeStyle.md): the style of the code
+- [backgammon/README.md](backgammon/README.md): Backgammon
 
-The debugger supports:
+## Credits
 
-- Click-to-move and drag-and-drop moves.
-- Loading and copying complete FEN positions.
-- Resetting to the initial position.
-- Testing legal moves, castling, en-passant and promotion.
-- A timestamped log of accepted and rejected moves.
-- A deterministic SHA-256 hash for comparing positions.
-
-## Build RetroChessBoardDebug
-
-```bash
-    cd plugins/RetroChess/debug
-    qmake
-    make 
-```
-
-Start the debugger with:
-
-```bash
-./release/RetroChessBoardDebug.exe
-```
-
-The debugger is independent of the RetroShare services and does not send
-moves over the network. To reproduce a reported problem, copy the FEN from a
-game/debug report, paste it into the **FEN position** field, select **Load FEN**,
-and play the move that caused the issue. The event log records the result and
-the resulting position hash.
-
-The standalone debugger is an additional development tool. It does not replace
-or disable invitations, network games, game history, or the normal RetroChess
-game window.
-
-# Screenshot:
-
-![Screenshot](https://github.com/RetroShare/RetroChess/blob/main/screenshot/screenshot.png)
-
-
-#  extra info
-based on: https://github.com/Texas-C/RetroChess
-
-based on: https://github.com/chozabu/RetroChess
-
+Based on [chozabu/RetroChess](https://github.com/chozabu/RetroChess) and
+[Texas-C/RetroChess](https://github.com/Texas-C/RetroChess). Licence:
+[AGPL-3.0](LICENSE).
