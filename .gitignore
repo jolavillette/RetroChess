@@ -1,16 +1,6 @@
-# ignore some user's qt project file
-*.pro.user*
-
-Makefile
-Makefile.Debug
-Makefile.Release
-object_script.RetroChess.Debug
-object_script.RetroChess.Release
-debug/release/
-debug/debug/
 tests/pending-invite.ps1
 
-# Build output (qmake and CMake)
+# Build output
 temp/
 lib/
 build*/

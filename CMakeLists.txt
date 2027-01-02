@@ -163,12 +163,8 @@ if(GIT_FOUND AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD")
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
                  "${CMAKE_CURRENT_SOURCE_DIR}/.git/HEAD" "${CMAKE_CURRENT_SOURCE_DIR}/.git/logs/HEAD")
 endif()
-# The template uses qmake's $$RETROCHESS_GIT_REV syntax
-file(READ "${CMAKE_CURRENT_SOURCE_DIR}/retrochess_version.h.in" RETROCHESS_VERSION_H)
-string(REPLACE "$$RETROCHESS_GIT_REV" "${RETROCHESS_GIT_REV}" RETROCHESS_VERSION_H "${RETROCHESS_VERSION_H}")
-file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/retrochess_version.h.tmp" "${RETROCHESS_VERSION_H}")
-configure_file("${CMAKE_CURRENT_BINARY_DIR}/retrochess_version.h.tmp"
-               "${CMAKE_CURRENT_BINARY_DIR}/retrochess_version.h" COPYONLY)
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/retrochess_version.h.in"
+               "${CMAKE_CURRENT_BINARY_DIR}/retrochess_version.h" @ONLY)
 
 set_target_properties(RetroChess PROPERTIES
     PREFIX "lib"

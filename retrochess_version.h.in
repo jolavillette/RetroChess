@@ -19,11 +19,8 @@
  *******************************************************************************/
 
 /* Template for retrochess_version.h, the own version of the RetroChess plugin.
- * Generated into the build directory by qmake or CMake, never edit the output.
+ * Generated into the build directory by CMake, never edit the output.
  * Bump the version numbers HERE when releasing a new RetroChess version.
- *
- * Note: qmake parses every line of this file, so do not use any quote
- * characters in it, not even in comments.
  */
 
 #pragma once
@@ -34,4 +31,4 @@
 
 /* First 7 hex digits of the git commit, 0x0000000 without git.
  * Reported to RetroShare as svn_rev by getPluginVersion. */
-#define RETROCHESS_GIT_REV_NUM 0x$$RETROCHESS_GIT_REV
+#define RETROCHESS_GIT_REV_NUM 0x@RETROCHESS_GIT_REV@
